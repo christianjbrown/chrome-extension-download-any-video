@@ -1,5 +1,6 @@
 // DASH SegmentTemplate: one URL pattern that, filled in with a number or a
 // time, names every piece of a representation.
+import { UserFacingError } from "../shared/plain-words";
 import type { TemplateContext } from "./dash";
 import { ATTRIBUTES, ELEMENTS } from "./dash-names";
 import type { Piece } from "./tracks";
@@ -11,7 +12,7 @@ import {
 } from "./xml";
 
 export const UNKNOWN_LENGTH =
-  "The manifest does not say how long the video is, so its pieces cannot be counted";
+  "The site does not say how long the video is, so it cannot be downloaded";
 
 // "$RepresentationID$", "$Number%05d$", "$Time$", "$Bandwidth$" and "$$".
 const PLACEHOLDER =
@@ -103,7 +104,7 @@ function fixedTimes(
 ): number[] {
   const duration = Number(template.attribute(ATTRIBUTES.duration));
   if (context.periodSeconds === undefined) {
-    throw new Error(UNKNOWN_LENGTH);
+    throw new UserFacingError(UNKNOWN_LENGTH);
   }
   const count = Math.ceil((context.periodSeconds * timescale) / duration);
   return Array.from({ length: count }, (_, index) => index * duration);

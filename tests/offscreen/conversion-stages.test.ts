@@ -1,5 +1,7 @@
 import { NamedStage, StageChain } from "../../src/offscreen/conversion-stages";
 
+import { UserFacingError } from "../../src/shared/plain-words";
+
 const reporter = () => vi.fn();
 
 describe("NamedStage", () => {
@@ -14,18 +16,35 @@ describe("NamedStage", () => {
     };
 
     await expect(
-      new NamedStage("fetch", step).run(1, stageReporter),
+      new NamedStage("fetch", step, { error: vi.fn() }).run(1, stageReporter),
     ).resolves.toEqual({ ok: true, value: 2 });
     expect(stageReporter).toHaveBeenCalledWith("fetch");
     expect(listener).toHaveBeenCalledWith(0.5);
   });
 
-  it("says its step failed, under its own name", async () => {
-    const step = { run: vi.fn().mockRejectedValue(new Error("broke")) };
+  it("keeps an unknown error to the console and sends no sentence", async () => {
+    const error = new Error("broke at /tmp/x");
+    const step = { run: vi.fn().mockRejectedValue(error) };
+    const log = { error: vi.fn() };
 
     await expect(
-      new NamedStage("convert", step).run(1, reporter()),
-    ).resolves.toEqual({ ok: false, stage: "convert", message: "broke" });
+      new NamedStage("convert", step, log).run(1, reporter()),
+    ).resolves.toEqual({ ok: false, stage: "convert", sentence: undefined });
+    expect(log.error).toHaveBeenCalledWith(expect.any(String), error);
+  });
+
+  it("sends the sentence an error was given for the person", async () => {
+    const step = {
+      run: vi.fn().mockRejectedValue(new UserFacingError("Try another")),
+    };
+
+    await expect(
+      new NamedStage("convert", step, { error: vi.fn() }).run(1, reporter()),
+    ).resolves.toEqual({
+      ok: false,
+      stage: "convert",
+      sentence: "Try another",
+    });
   });
 });
 
@@ -43,7 +62,7 @@ describe("StageChain", () => {
   });
 
   it("stops at the first stage that fails", async () => {
-    const failure = { ok: false, stage: "fetch", message: "403" } as const;
+    const failure = { ok: false, stage: "fetch", sentence: "403" } as const;
     const first = { run: vi.fn().mockResolvedValue(failure) };
     const then = { run: vi.fn() };
 

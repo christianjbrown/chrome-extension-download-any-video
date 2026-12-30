@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import { asList, required } from "../shared/optional";
 import type { TextFetcher } from "./fetchers";
 import type { AudioRendition, HlsParsing, MediaPlaylist, Variant } from "./hls";
@@ -66,14 +67,14 @@ export class HlsTracks implements StreamReader {
 
   private checkNotEncrypted(playlist: MediaPlaylist): void {
     if (playlist.encrypted) {
-      throw new Error(this.refusals.encrypted);
+      throw new UserFacingError(this.refusals.encrypted);
     }
     this.checkNotEmpty(playlist);
   }
 
   private checkNotEmpty(playlist: MediaPlaylist): void {
     if (playlist.segments.length === 0) {
-      throw new Error(this.refusals.emptyPlaylist);
+      throw new UserFacingError(this.refusals.emptyPlaylist);
     }
   }
 }

@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import type {
   ConversionPlanning,
   RunResult,
@@ -21,16 +22,17 @@ export interface TranscoderParts {
 
 const SUCCESS = 0;
 
-// The badge tooltip is the only place this is read, so ffmpeg's own reason
-// goes in it when there is one.
-function gaveUp(run: RunResult): string {
-  const why = run.complaint ?? `exit code ${String(run.code)}`;
-  return `ffmpeg gave up on the video (${why})`;
+// What the person is told. ffmpeg's own reason goes along as the cause, for
+// the console.
+const GAVE_UP = "This video could not be converted";
+
+function reasonOf(run: RunResult): string {
+  return run.complaint ?? `exit code ${String(run.code)}`;
 }
 
 function checkSucceeded(run: RunResult): void {
   if (run.code !== SUCCESS) {
-    throw new Error(gaveUp(run));
+    throw new UserFacingError(GAVE_UP, { cause: reasonOf(run) });
   }
 }
 

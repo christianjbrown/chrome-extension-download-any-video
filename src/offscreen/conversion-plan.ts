@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import { CONVERTED_EXTENSION } from "../shared/converted-format";
 import {
   COMPATIBLE_AUDIO_CODEC,
@@ -126,7 +127,7 @@ export class ConversionPlanner implements ConversionPlanning {
 
   plan(main: StreamInfo, audio: StreamInfo | undefined): string[] {
     if (main.video === undefined) {
-      throw new Error(NO_VIDEO);
+      throw new UserFacingError(NO_VIDEO);
     }
     const sound = soundOf(main, audio);
     return [

@@ -6,6 +6,7 @@ import {
   TranscodeStep,
 } from "../../src/offscreen/conversion-steps";
 import { ConvertHandler } from "../../src/offscreen/convert-handler";
+import { UserFacingError } from "../../src/shared/plain-words";
 
 const request = {
   type: "convert",
@@ -14,6 +15,8 @@ const request = {
 } as const;
 
 const inputs = { main: new Uint8Array([1]), audio: undefined };
+
+const log = { error: vi.fn() };
 
 function setup() {
   const parts = {
@@ -24,13 +27,14 @@ function setup() {
   };
   // The stages as the offscreen entry point chains them.
   const stages = new StageChain(
-    new NamedStage("fetch", new FetchStep(parts.fetcher)),
+    new NamedStage("fetch", new FetchStep(parts.fetcher), log),
     new NamedStage(
       "convert",
       new StepChain(
         new TranscodeStep(parts.transcoder),
         new ObjectUrlStep(parts.urls),
       ),
+      log,
     ),
   );
   return { parts, handler: new ConvertHandler(stages, parts.progress) };
@@ -68,12 +72,14 @@ describe("ConvertHandler", () => {
 
   it("says the fetch failed, in words", async () => {
     const { parts, handler } = setup();
-    parts.fetcher.fetch.mockRejectedValue(new Error("The server answered 403"));
+    parts.fetcher.fetch.mockRejectedValue(
+      new UserFacingError("The site would not send the video"),
+    );
 
     await expect(handler.handle(request)).resolves.toEqual({
       ok: false,
       stage: "fetch",
-      message: "The server answered 403",
+      sentence: "The site would not send the video",
     });
     expect(parts.transcoder.transcode).not.toHaveBeenCalled();
   });
@@ -85,7 +91,7 @@ describe("ConvertHandler", () => {
     await expect(handler.handle(request)).resolves.toEqual({
       ok: false,
       stage: "convert",
-      message: "out of memory",
+      sentence: undefined,
     });
   });
 
@@ -98,7 +104,7 @@ describe("ConvertHandler", () => {
     await expect(handler.handle(request)).resolves.toEqual({
       ok: false,
       stage: "convert",
-      message: "no room for the blob",
+      sentence: undefined,
     });
   });
 });

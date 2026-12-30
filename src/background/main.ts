@@ -150,7 +150,7 @@ const controller = new DownloadController({
     new DownloadWatcher(chrome.downloads),
   ),
   indicator,
-  errors: new ChromeErrorExplainer(CHROME_TRANSLATIONS),
+  errors: new ChromeErrorExplainer(CHROME_TRANSLATIONS, console),
   lock: new BusyTabs(),
 });
 const navigation = new NavigationReset(indicator);

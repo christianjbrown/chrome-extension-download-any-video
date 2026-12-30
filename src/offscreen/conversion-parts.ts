@@ -33,7 +33,7 @@ export interface ConversionStep<I, O> {
 interface StageFailure {
   readonly ok: false;
   readonly stage: Stage;
-  readonly message: string;
+  readonly sentence?: string | undefined;
 }
 
 // What a stage hands on, or why it could not.

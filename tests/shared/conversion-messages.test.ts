@@ -47,11 +47,11 @@ describe("conversion messages", () => {
     expect(isConvertResponse({ ok: true, url: "blob:x" })).toBe(true);
     expect(isConvertResponse({ ok: true })).toBe(false);
     expect(
-      isConvertResponse({ ok: false, stage: "convert", message: "no" }),
+      isConvertResponse({ ok: false, stage: "convert", sentence: "no" }),
     ).toBe(true);
-    expect(isConvertResponse({ ok: false, stage: "nope", message: "no" })).toBe(
-      false,
-    );
+    expect(
+      isConvertResponse({ ok: false, stage: "nope", sentence: "no" }),
+    ).toBe(false);
     expect(isConvertResponse({ ok: "yes" })).toBe(false);
     expect(isConvertResponse(undefined)).toBe(false);
   });

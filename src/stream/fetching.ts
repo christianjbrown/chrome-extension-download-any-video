@@ -1,4 +1,5 @@
 // Fetching the playlists and pieces of a stream.
+import { UserFacingError } from "../shared/plain-words";
 import type { ByteFetcher, TextFetcher } from "./fetchers";
 import type { ByteRange } from "./tracks";
 
@@ -27,8 +28,7 @@ const PARTIAL_CONTENT = 206;
 // site's session still arrive.
 export const WITH_COOKIES = "include";
 
-const refused = (status: number): string =>
-  `The server answered HTTP ${String(status)} for a piece of the video`;
+const REFUSED = "The site would not send a piece of the video";
 
 export class HttpFetcher implements TextFetcher, ByteFetcher {
   constructor(private readonly fetch: FetchLike) {}
@@ -67,7 +67,7 @@ export class HttpFetcher implements TextFetcher, ByteFetcher {
       credentials: WITH_COOKIES,
     });
     if (!response.ok) {
-      throw new Error(refused(response.status));
+      throw new UserFacingError(REFUSED, { cause: response.status });
     }
     return response;
   }

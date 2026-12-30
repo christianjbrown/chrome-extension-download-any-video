@@ -1,4 +1,9 @@
 import { errorMessage } from "../shared/error-message";
+import {
+  GENERIC_SENTENCE,
+  ownSentence,
+  type ErrorLog,
+} from "../shared/plain-words";
 import type { ErrorExplainer } from "./download-steps";
 
 // A refusal Chrome words its own way, and what to say instead.
@@ -7,15 +12,24 @@ export interface Translation {
   readonly message: string;
 }
 
+// Written before the original of a failure in the console.
+const LOG_LABEL = "Download failed:";
+
+const sentenceFor = (error: unknown): string =>
+  ownSentence(error) ?? GENERIC_SENTENCE;
+
 // Says what Chrome's terser refusals mean for the person who clicked.
-// The first translation whose pattern matches wins; anything else is passed on
-// as Chrome said it.
+// The first translation whose pattern matches wins. Anything else Chrome says
+// goes to the console and no further.
 export class ChromeErrorExplainer implements ErrorExplainer {
-  constructor(private readonly translations: readonly Translation[]) {}
+  constructor(
+    private readonly translations: readonly Translation[],
+    private readonly log: ErrorLog,
+  ) {}
 
   explain(error: unknown): string {
-    const message = errorMessage(error);
-    return this.translation(message) ?? message;
+    this.log.error(LOG_LABEL, error);
+    return this.translation(errorMessage(error)) ?? sentenceFor(error);
   }
 
   private translation(message: string): string | undefined {

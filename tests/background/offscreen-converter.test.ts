@@ -2,6 +2,8 @@ import { OffscreenConverter } from "../../src/background/offscreen-converter";
 import { CONVERTED_EXTENSION } from "../../src/shared/converted-format";
 import { ConversionError } from "../../src/background/video-converter";
 
+import { GENERIC_SENTENCE } from "../../src/shared/plain-words";
+
 type Listener = (message: unknown) => void;
 
 const converted = { ok: true, url: "blob:chrome-extension://x/1" };
@@ -75,7 +77,7 @@ describe("OffscreenConverter", () => {
     const { host, converter } = setup({
       ok: false,
       stage: "convert",
-      message: "ffmpeg gave up",
+      sentence: "This video could not be converted",
     });
 
     const failure = converter.convert("https://x/a.webm", vi.fn());
@@ -83,9 +85,17 @@ describe("OffscreenConverter", () => {
     await expect(failure).rejects.toThrow(ConversionError);
     await expect(failure).rejects.toMatchObject({
       stage: "convert",
-      message: "ffmpeg gave up",
+      message: "This video could not be converted",
     });
     expect(host.release).toHaveBeenCalledTimes(1);
+  });
+
+  it("says only that something went wrong when the failure had no sentence", async () => {
+    const { converter } = setup({ ok: false, stage: "fetch" });
+
+    await expect(
+      converter.convert("https://x/a.webm", vi.fn()),
+    ).rejects.toMatchObject({ stage: "fetch", message: GENERIC_SENTENCE });
   });
 
   it("complains when the document gave no answer, and lets it go", async () => {
