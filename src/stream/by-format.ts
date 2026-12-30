@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import type { PlaylistFormat, PlaylistFormats } from "../shared/media-types";
 import type { FormatChoice } from "./playlists";
 import type { StreamRefusals } from "./refusals";
@@ -13,7 +14,7 @@ export class ByFormat<T> implements FormatChoice<T> {
   handlerFor(url: string): T {
     const format = this.formats.formatOf(url);
     if (format === undefined) {
-      throw new Error(this.refusals.notAPlaylist);
+      throw new UserFacingError(this.refusals.notAPlaylist);
     }
     return this.handlers[format];
   }

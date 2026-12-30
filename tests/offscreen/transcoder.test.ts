@@ -91,9 +91,10 @@ describe("Transcoder", () => {
     const { engine, transcoder } = setup();
     engine.run.mockResolvedValue({ code: 234, complaint: undefined });
 
-    await expect(transcoder.transcode(single, vi.fn())).rejects.toThrow(
-      "ffmpeg gave up on the video (exit code 234)",
-    );
+    await expect(transcoder.transcode(single, vi.fn())).rejects.toMatchObject({
+      message: "This video could not be converted",
+      cause: "exit code 234",
+    });
     expect(engine.read).not.toHaveBeenCalled();
     expect(engine.remove).toHaveBeenCalledTimes(3);
   });
@@ -128,9 +129,10 @@ describe("Transcoder", () => {
     expect(order).toEqual([]);
     finishFirst();
 
-    await expect(first).rejects.toThrow(
-      "ffmpeg gave up on the video (Invalid data found when processing input)",
-    );
+    await expect(first).rejects.toMatchObject({
+      message: "This video could not be converted",
+      cause: "Invalid data found when processing input",
+    });
     await expect(second).resolves.toEqual(new Uint8Array([7, 7]));
     expect(order).toEqual(["first ran", "second ran"]);
   });

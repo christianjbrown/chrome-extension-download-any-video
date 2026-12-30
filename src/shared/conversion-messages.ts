@@ -2,6 +2,7 @@
 // worker asks for one URL to be turned into an H.264 MP4; the document reports
 // progress while it works and answers once with a blob URL, or with why not.
 import {
+  absentOr,
   equalTo,
   fits,
   isNumber,
@@ -34,7 +35,15 @@ export interface ProgressReport {
 
 export type ConvertResponse =
   | { readonly ok: true; readonly url: string }
-  | { readonly ok: false; readonly stage: Stage; readonly message: string };
+  // The sentence was written for the person. It is missing when the failure had
+  // none.
+  | {
+      readonly ok: false;
+      readonly stage: Stage;
+      readonly sentence?: string | undefined;
+    };
+
+const isOptionalString = absentOr(isString);
 
 function isStage(value: unknown): value is Stage {
   return STAGES.some((stage) => stage === value);
@@ -56,7 +65,7 @@ const PROGRESS_SHAPE: Shape = {
 // A response is a success with its URL, or a failure with where and why.
 const RESPONSE_SHAPES: readonly Shape[] = [
   { ok: equalTo(true), url: isString },
-  { ok: equalTo(false), stage: isStage, message: isString },
+  { ok: equalTo(false), stage: isStage, sentence: isOptionalString },
 ];
 
 export function isConvertRequest(message: unknown): message is ConvertRequest {

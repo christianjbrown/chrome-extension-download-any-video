@@ -118,13 +118,14 @@ const transcoder = new Transcoder({
 const listener = new ConvertListener(
   new ConvertHandler(
     new StageChain(
-      new NamedStage(FETCH_STAGE, new FetchStep(fetcher)),
+      new NamedStage(FETCH_STAGE, new FetchStep(fetcher), console),
       new NamedStage(
         CONVERT_STAGE,
         new StepChain(
           new TranscodeStep(transcoder),
           new ObjectUrlStep(new BlobUrls(URL)),
         ),
+        console,
       ),
     ),
     new RuntimeProgress(chrome.runtime),

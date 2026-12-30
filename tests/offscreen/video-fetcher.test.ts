@@ -80,14 +80,14 @@ describe("VideoFetcher", () => {
       vi.fn().mockResolvedValue(response([], { ok: false, status: 403 })),
     );
     await expect(refused.fetch("https://x/a.webm", vi.fn())).rejects.toThrow(
-      "The server answered 403 for the video",
+      "The site would not send the video",
     );
 
     const empty = new VideoFetcher(
       vi.fn().mockResolvedValue(response([], { body: null })),
     );
     await expect(empty.fetch("https://x/a.webm", vi.fn())).rejects.toThrow(
-      "The server sent an empty answer for the video",
+      "The site sent an empty answer for the video",
     );
   });
 });

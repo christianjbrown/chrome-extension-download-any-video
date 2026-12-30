@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import { asList, required } from "../shared/optional";
 import type { DashManifest, DashParsing, DashRepresentation } from "./dash";
 import type { TextFetcher } from "./fetchers";
@@ -34,20 +35,20 @@ export class DashTracks implements StreamReader {
 
   private checkNotLive(manifest: DashManifest): void {
     if (manifest.live) {
-      throw new Error(this.refusals.live);
+      throw new UserFacingError(this.refusals.live);
     }
     this.checkNotEncrypted(manifest);
   }
 
   private checkNotEncrypted(manifest: DashManifest): void {
     if (manifest.encrypted) {
-      throw new Error(this.refusals.encrypted);
+      throw new UserFacingError(this.refusals.encrypted);
     }
   }
 
   private track(representation: DashRepresentation): Track {
     if (representation.pieces.length === 0) {
-      throw new Error(this.refusals.emptyPlaylist);
+      throw new UserFacingError(this.refusals.emptyPlaylist);
     }
     return { role: representation.role, pieces: representation.pieces };
   }

@@ -48,9 +48,10 @@ describe("DownloadWatcher", () => {
       error: { current: "NETWORK_FAILED" },
     });
 
-    await expect(finished).rejects.toThrow(
-      "Chrome stopped the download (NETWORK_FAILED)",
-    );
+    await expect(finished).rejects.toMatchObject({
+      message: "Chrome stopped the download",
+      cause: "NETWORK_FAILED",
+    });
     expect(listeners).toHaveLength(0);
   });
 
@@ -59,8 +60,6 @@ describe("DownloadWatcher", () => {
 
     fire({ id: 5, state: { current: "interrupted" } });
 
-    await expect(finished).rejects.toThrow(
-      "Chrome stopped the download (no reason given)",
-    );
+    await expect(finished).rejects.toThrow("Chrome stopped the download");
   });
 });

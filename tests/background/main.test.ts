@@ -310,7 +310,7 @@ describe("service worker", () => {
     chrome.runtime.sendMessage.mockResolvedValue({
       ok: false,
       stage: "fetch",
-      message: "The server answered 403 for the video",
+      sentence: "The site would not send the video",
     });
 
     chrome.action.onClicked.fire({ id: 6 });

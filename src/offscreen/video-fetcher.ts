@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import { WITH_COOKIES } from "../stream/fetching";
 import { concatenate } from "./bytes";
 import type { Fetches } from "./conversion-parts";
@@ -17,9 +18,8 @@ export type Fetch = (
   init: RequestInit,
 ) => Promise<FetchedResponse>;
 
-const EMPTY_ANSWER = "The server sent an empty answer for the video";
-const refused = (status: number): string =>
-  `The server answered ${String(status)} for the video`;
+const EMPTY_ANSWER = "The site sent an empty answer for the video";
+const REFUSED = "The site would not send the video";
 
 const CONTENT_LENGTH = "content-length";
 const UNKNOWN_LENGTH = 0;
@@ -46,14 +46,14 @@ export class VideoFetcher implements Fetches {
 
 function accepted(response: FetchedResponse): FetchedResponse {
   if (!response.ok) {
-    throw new Error(refused(response.status));
+    throw new UserFacingError(REFUSED, { cause: response.status });
   }
   return response;
 }
 
 function bodyOf(response: FetchedResponse): ReadableStream<Uint8Array> {
   if (response.body === null) {
-    throw new Error(EMPTY_ANSWER);
+    throw new UserFacingError(EMPTY_ANSWER);
   }
   return response.body;
 }

@@ -63,7 +63,7 @@ That's it. There is no step three. 🎉
 - **Protected video is off limits.** Anything behind DRM never exists as a file you could save, and this doesn't pretend otherwise.
 - **Chrome's own pages** (`chrome://` anything, the Web Store) are off limits to every extension. Red `!` again.
 - **Getting a save dialog every time?** That's Chrome's **Ask where to save each file before downloading** setting. Turn it off in `chrome://settings/downloads`.
-- **A red `!` on the button** means something went wrong. Hover over it and the tooltip says what, in ffmpeg's own words when ffmpeg is the one complaining. It clears when the tab loads a new page.
+- **A red `!` on the button** means something went wrong. Hover over it and the tooltip says what, in plain words. The nerdy details go to the console. It clears when the tab loads a new page.
 - **The button dresses for the occasion.** Almost black on a light toolbar, almost white on a dark one. It follows your computer by itself. If you've set Chrome to Light or Dark separately, it catches on the first time you click it, and remembers. 🌗
 - **It asks for a few permissions:** `activeTab` and `scripting` to look at the tab you clicked on (and only that tab, only when you click), `downloads` to save the file, `offscreen` for the hidden page the converter runs in (the same page checks whether your computer is light or dark), `storage` to remember which one Chrome is in, and access to all sites so that page can fetch the video from wherever the site keeps it. It only ever fetches the one video you clicked for, and only when you click. If a site refuses to hand the video to anyone but its own player, you still get the download, just as the site served it.
 

@@ -1,6 +1,8 @@
 // Small steps over values that may be missing, so each caller keeps to one
 // decision of its own.
 
+import { UserFacingError } from "./plain-words";
+
 // What use makes of the value, or nothing when there is no value.
 export function ifDefined<T, R>(
   value: T | undefined,
@@ -20,10 +22,10 @@ export function firstFound<T, R>(
   );
 }
 
-// The value, or an error saying why there is none.
+// The value, or an error saying to the person why there is none.
 export function required<T>(value: T | undefined, problem: string): T {
   if (value === undefined) {
-    throw new Error(problem);
+    throw new UserFacingError(problem);
   }
   return value;
 }

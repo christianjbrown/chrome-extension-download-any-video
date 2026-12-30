@@ -54,11 +54,12 @@ describe("HttpFetcher", () => {
     expect(decode(bytes)).toBe("cde");
   });
 
-  it("says what the server answered when it refuses", async () => {
+  it("says the site would not send it, keeping the status as the cause", async () => {
     const { fetcher } = responding(403, "");
 
-    await expect(fetcher.bytes("https://x/a.ts")).rejects.toThrow(
-      "The server answered HTTP 403 for a piece of the video",
-    );
+    await expect(fetcher.bytes("https://x/a.ts")).rejects.toMatchObject({
+      message: "The site would not send a piece of the video",
+      cause: 403,
+    });
   });
 });

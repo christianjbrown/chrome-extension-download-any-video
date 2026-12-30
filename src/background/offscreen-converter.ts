@@ -101,7 +101,7 @@ function urlOf(response: unknown): string {
 
 function convertedUrl(response: ConvertResponse): string {
   if (!response.ok) {
-    throw new ConversionError(response.stage, response.message);
+    throw new ConversionError(response.stage, response.sentence);
   }
   return response.url;
 }

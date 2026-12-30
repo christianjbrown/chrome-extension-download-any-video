@@ -1,6 +1,6 @@
 // The stages a conversion runs through, as the toolbar button names them.
 import type { Stage } from "../shared/conversion-messages";
-import { errorMessage } from "../shared/error-message";
+import { ownSentence, type ErrorLog } from "../shared/plain-words";
 import type {
   ConversionStages,
   ConversionStep,
@@ -8,12 +8,16 @@ import type {
   StageReporter,
 } from "./conversion-parts";
 
+// Written before the original of a failure in the console.
+const LOG_LABEL = "Conversion failed:";
+
 // A step run as one named stage: its progress and its failure both carry the
 // stage's name.
 export class NamedStage<I, O> implements ConversionStages<I, O> {
   constructor(
     private readonly stage: Stage,
     private readonly step: ConversionStep<I, O>,
+    private readonly log: ErrorLog,
   ) {}
 
   async run(input: I, reporter: StageReporter): Promise<StageOutcome<O>> {
@@ -23,7 +27,9 @@ export class NamedStage<I, O> implements ConversionStages<I, O> {
         value: await this.step.run(input, reporter(this.stage)),
       };
     } catch (error) {
-      return { ok: false, stage: this.stage, message: errorMessage(error) };
+      // The original stays in this document's console.
+      this.log.error(LOG_LABEL, error);
+      return { ok: false, stage: this.stage, sentence: ownSentence(error) };
     }
   }
 }

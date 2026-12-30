@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import type { DownloadCompletion } from "./download-steps";
 
 interface DownloadDelta {
@@ -19,8 +20,8 @@ const COMPLETE = "complete";
 const INTERRUPTED = "interrupted";
 const NO_REASON = "no reason given";
 
-const stopped = (reason: string): string =>
-  `Chrome stopped the download (${reason})`;
+// What the person is told. Chrome's code for why goes along as the cause.
+const STOPPED = "Chrome stopped the download";
 
 // What becomes of the wait for one download once it ends.
 interface Ending {
@@ -69,7 +70,7 @@ export class DownloadWatcher implements DownloadCompletion {
         },
         stopped: (reason) => {
           this.downloads.onChanged.removeListener(listener);
-          reject(new Error(stopped(reason)));
+          reject(new UserFacingError(STOPPED, { cause: reason }));
         },
       };
       const listener: DeltaListener = (delta) => {

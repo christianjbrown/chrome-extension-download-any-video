@@ -1,3 +1,4 @@
+import { GENERIC_SENTENCE, UserFacingError } from "../shared/plain-words";
 import type { Stage } from "../shared/conversion-messages";
 
 // A video ready for Chrome to download, held until the download has landed.
@@ -16,13 +17,14 @@ export interface VideoConverter {
   convert(url: string, onProgress: StageProgressListener): Promise<VideoSource>;
 }
 
-// A conversion that got as far as `stage` and no further.
-export class ConversionError extends Error {
+// A conversion that got as far as `stage` and no further, said in words for
+// the person.
+export class ConversionError extends UserFacingError {
   constructor(
     readonly stage: Stage,
-    message: string,
+    sentence: string | undefined,
   ) {
-    super(message);
+    super(sentence ?? GENERIC_SENTENCE);
     this.name = "ConversionError";
   }
 }

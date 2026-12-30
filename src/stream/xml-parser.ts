@@ -1,13 +1,14 @@
 // Reads the XML a DASH manifest is written in, so the manifest can be read
 // where there is no DOMParser, as in a service worker. Manifests are written
 // by machines, so this covers well-formed XML and nothing more forgiving.
+import { UserFacingError } from "../shared/plain-words";
 import { NOT_FOUND } from "../shared/search";
 import type { XmlElement, XmlParser } from "./xml";
 import { decodeEntities } from "./xml-entities";
 import { CLOSE, OPEN } from "./xml-markers";
 import type { XmlContent, XmlCursor, XmlParts } from "./xml-reading";
 
-export const UNREADABLE_MANIFEST = "The video's manifest could not be read";
+export const UNREADABLE_MANIFEST = "The video's playlist could not be read";
 
 const SLASH = "/";
 const EQUALS = "=";
@@ -244,5 +245,5 @@ function localName(name: string): string {
 }
 
 function unreadable(): Error {
-  return new Error(UNREADABLE_MANIFEST);
+  return new UserFacingError(UNREADABLE_MANIFEST);
 }
